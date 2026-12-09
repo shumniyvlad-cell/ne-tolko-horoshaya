@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Не только хорошая — группа Валерии Валь</title>
   <meta name="description" content="Месячная группа в Telegram с клиническим психологом и судебным экспертом Валерией Валь. Для женщин 30+, которым тесно в роли хорошей и удобной девочки.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23F5F5F1'/%3E%3Crect x='16' width='16' height='32' fill='%23071418'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%233CE0BE'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23F7F5F2'/%3E%3Crect x='16' width='16' height='32' fill='%23151417'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23165B49'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,7 +21,7 @@
         <button class="draft-pill" type="button" data-variant="1">На своей стороне</button>
         <button class="draft-pill" type="button" data-variant="2">Тебе можно</button>
       </div>
-      <span class="draft-bar__note">3D-визуал на согласование · цены убраны до утверждения</span>
+      <span class="draft-bar__note">Визуал на согласование · цены убраны до утверждения</span>
     </div>
   </aside>
 
@@ -33,68 +33,76 @@
         <span class="brand__role">клинический психолог</span>
       </a>
 
-      <div class="balance-meter" aria-label="Баланс фасада и теневой стороны">
-        <span class="balance-meter__side balance-meter__side--left" id="meterLeft">Фасад 88%</span>
+      <div class="balance-meter" aria-label="Баланс удобной роли и своей силы">
+        <span class="balance-meter__side balance-meter__side--left" id="meterLeft">Удобная 88%</span>
         <div class="balance-meter__track">
           <div class="balance-meter__fill" id="meterFill"></div>
         </div>
-        <span class="balance-meter__side balance-meter__side--right" id="meterRight">Тень 12%</span>
+        <span class="balance-meter__side balance-meter__side--right" id="meterRight">Своя 12%</span>
       </div>
 
       <div class="header-actions">
         <a href="#test" class="nav-link">Мини-тест</a>
         <a href="#door" class="nav-link">Упражнение</a>
         <a href="#program" class="nav-link">Программа</a>
-        <a href="#apply" class="btn btn--jade btn--sm" id="headerCta">Предзапись</a>
+        <a href="#apply" class="btn btn--primary btn--sm" id="headerCta">Предзапись</a>
       </div>
     </div>
   </header>
 
   <main id="top">
 
-    <!-- 1. HERO: ЖИВАЯ 3D-СКУЛЬПТУРА THREE.JS (60FPS, НОЛЬ ЛАГОВ) -->
-    <section class="hero3d" data-header="dark" id="hero">
-      <div class="wrap hero3d__grid">
-        <div>
-          <div class="kicker kicker--jade">Группа в Telegram · 4 недели · 8–25 участниц</div>
-          <h1 class="hero3d__title" id="heroTitle">Не только<br>хорошая</h1>
-          <p class="hero3d__lead" id="heroLead">
-            Месячное сопровождение с клиническим психологом и судебным экспертом Валерией Валь.
-            Для женщин 30+ с работой и доходом, которым стало тесно в роли удобной и правильной.
+    <!-- 1. HERO: FULL-BLEED ЖИВОЙ GPU-МОРФ «УДОБНАЯ ХОРОШАЯ ↔ НЕ ТОЛЬКО ХОРОШАЯ» -->
+    <section class="hero-v3" data-header="light" id="hero">
+      <div class="hero-bg" id="heroStage">
+        <img class="hero-bg__img" src="img/woman-hero-good.jpg" alt="Женщина 30+ в светлом пиджаке, зажатая в узкой нише среди стопок папок" width="1344" height="756">
+        <img class="hero-bg__img hero-bg__img--real" id="heroImgReal" src="img/woman-hero-real.jpg" alt="Та же женщина в тёмном пиджаке, расслабленная и уверенная в свободном тёплом свете" width="1344" height="756">
+        <div class="hero-bg__scrim"></div>
+      </div>
+
+      <div class="wrap hero-v3__grid">
+        <div class="hero-v3__copy">
+          <div class="kicker">Группа в Telegram · 4 недели · 8–25 участниц</div>
+          <h1 class="hero-v3__title" id="heroTitle">Не только<br>хорошая</h1>
+          <p class="hero-v3__lead" id="heroLead">
+            Месячная группа в Telegram с клиническим психологом и судебным экспертом Валерией Валь.
+            Для женщин 30+ с карьерой и доходом, которым стало тесно в роли удобной и правильной.
           </p>
 
-          <div class="hero3d__cta">
-            <a href="#test" class="btn btn--jade">Пройти мини-тест за 2 минуты</a>
-            <a href="#apply" class="btn btn--ghost-dark">Предварительная запись</a>
+          <div class="hero-v3__cta">
+            <a href="#test" class="btn btn--primary">Пройти мини-тест за 2 минуты</a>
+            <a href="#apply" class="btn btn--ghost-light">Предварительная запись</a>
           </div>
 
-          <!-- Плавный GPU-ползунок, раскрывающий 3D-сферу в реальном времени -->
-          <div class="morph-panel">
-            <div class="morph-panel__top">
-              <span class="morph-panel__label">Раскрой 3D-сферу · <span id="morphPct">62%</span></span>
-              <div class="morph-presets">
-                <button class="morph-preset" type="button" data-open="0">Фасад</button>
-                <button class="morph-preset is-active" type="button" data-open="0.62">Раскол</button>
-                <button class="morph-preset" type="button" data-open="1">Целостность</button>
+          <div class="morph-box">
+            <div class="morph-box__head">
+              <span class="morph-box__lbl">Состояние · <span id="morphPct">0%</span></span>
+              <div class="morph-tabs">
+                <button class="morph-tab is-active" type="button" data-open="0">Удобная</button>
+                <button class="morph-tab" type="button" data-open="0.5">Сдвиг</button>
+                <button class="morph-tab" type="button" data-open="1">Свободная</button>
               </div>
             </div>
             <div class="morph-range-wrap">
-              <input class="morph-range" id="morphRange" type="range" min="0" max="100" value="62" aria-label="Степень раскрытия теневой стороны">
+              <input class="morph-range" id="morphRange" type="range" min="0" max="100" value="0" aria-label="Переход от роли хорошей девочки к целостности">
             </div>
-            <p class="morph-panel__state" id="morphState">
-              Снаружи ровный фарфор «у меня всё хорошо», а внутри уже пробивается живая сила, злость и право на свою жизнь.
+            <p class="morph-box__caption" id="morphCaption">
+              Снаружи всё идеально: аккуратные папки, вежливая улыбка, «я сама справлюсь». Внутри тесно, как в узкой нише.
             </p>
           </div>
         </div>
 
-        <div class="hero3d__visual">
-          <canvas class="hero3d__canvas" id="heroCanvas" aria-label="Интерактивная 3D-скульптура: фарфоровая оболочка раскрывается, открывая нефритовый кристалл"></canvas>
-          <span class="hero3d__orbit-hint">Покрути сферу пальцем или мышью ↻</span>
+        <div class="hero-v3__right">
+          <span class="stage-badge" id="stageBadge">До · Удобная</span>
+          <div class="stage-pill" id="stagePill">
+            <span class="stage-pill__tag" id="stagePillTag">Режим «хорошей девочки»</span>
+            <span id="stagePillText">«Неудобно отказывать. Потерплю и сделаю сама»</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. КИНЕТИЧЕСКИЙ ВОПРОС ВАЛЕРИИ + 3 СКУЛЬПТУРНЫЕ КАРТОЧКИ NANO BANANA 3 -->
+    <!-- 2. КИНЕТИЧЕСКИЙ ВОПРОС ВАЛЕРИИ + 3 УЗНАВАЕМЫЕ ЖИЗНЕННЫЕ 3D-СЦЕНЫ -->
     <section class="s-dark sec" data-header="dark" id="who">
       <div class="wrap">
         <div class="kinetic-quote" id="kineticQuote">
@@ -106,7 +114,7 @@
 
         <div class="types-head">
           <div>
-            <div class="kicker kicker--jade">Кому эта группа</div>
+            <div class="kicker kicker--sage">Узнай себя</div>
             <h2 class="h2">Снаружи всё отлично.<br>Внутри тесно.</h2>
           </div>
           <p class="sub-lead">
@@ -118,11 +126,11 @@
         <div class="types-grid">
           <article class="type-card" data-tilt>
             <div class="type-card__art">
-              <img src="img/3d-auto.jpg" alt="3D-скульптура: фарфоровая сфера, стянутая изумрудной лентой" width="1024" height="1024" loading="lazy">
+              <img src="img/woman-type-1.jpg" alt="Женщина 30+ в светлом кашемире держит на руках огромную башню из чужих папок, коробок и дел" width="900" height="900" loading="lazy">
             </div>
             <div class="type-card__body">
               <div class="type-card__num">01 / АВТОПИЛОТ</div>
-              <h3 class="type-card__title">Терпит и молчит</h3>
+              <h3 class="type-card__title">Терпит и тащит всё сама</h3>
               <p class="type-card__desc">
                 С детства учили быть мудрой, не злиться, не спорить и сглаживать углы.
                 Всё людям, себе по остаточному принципу. Внутри копится тихая злость, которую стыдно показать.
@@ -136,7 +144,7 @@
 
           <article class="type-card" data-tilt>
             <div class="type-card__art">
-              <img src="img/3d-ceiling.jpg" alt="3D-скульптура: нефритовый кристалл упирается в стеклянный потолок" width="1024" height="1024" loading="lazy">
+              <img src="img/woman-type-2.jpg" alt="Успешная женщина 30+ в деловом костюме упирается плечом в низкий стеклянный потолок" width="900" height="900" loading="lazy">
             </div>
             <div class="type-card__body">
               <div class="type-card__num">02 / ПОТОЛОК</div>
@@ -154,7 +162,7 @@
 
           <article class="type-card" data-tilt>
             <div class="type-card__art">
-              <img src="img/3d-armor.jpg" alt="3D-скульптура: обсидиановая броня вокруг светлой жемчужины" width="1024" height="1024" loading="lazy">
+              <img src="img/woman-type-3.jpg" alt="Женщина в строгом пальто и очках перед зеркалом, а в отражении тихая уставшая хорошая девочка" width="900" height="900" loading="lazy">
             </div>
             <div class="type-card__body">
               <div class="type-card__num">03 / БРОНЯ</div>
@@ -204,8 +212,8 @@
             <h3 class="result-title" id="resTitle"></h3>
             <div class="result-meter">
               <div class="result-meter__nums">
-                <span id="resFacadeLbl">Фасад 78%</span>
-                <span id="resShadowLbl" style="color:var(--accent)">Тень 22%</span>
+                <span id="resFacadeLbl">Удобная 78%</span>
+                <span id="resShadowLbl" style="color:var(--emerald)">Своя сила 22%</span>
               </div>
               <div class="result-meter__bar">
                 <div class="result-meter__facade" id="resFacadeBar" style="width:78%"></div>
@@ -276,13 +284,13 @@
       </div>
     </section>
 
-    <!-- 5. СИМУЛЯТОР «ДЕВОЧКА НА ПОРОГЕ» + 3D-ДВЕРЬ NANO BANANA 3 -->
+    <!-- 5. СИМУЛЯТОР «ДЕВОЧКА НА ПОРОГЕ» + ЖИВАЯ СЦЕНА NANO BANANA 3 -->
     <section class="s-dark sec" data-header="dark" id="door">
       <div class="wrap">
         <div class="door-banner" id="doorBanner" data-step="0">
-          <img src="img/3d-door.jpg" alt="3D-сцена: приоткрытая фарфоровая дверь в обсидиановой раме и парящий серебряный ключ" width="1344" height="756" loading="lazy">
+          <img src="img/woman-door.jpg" alt="Взрослая женщина открывает дверь в тёплую квартиру и протягивает руку маленькой девочке на пороге" width="1344" height="756" loading="lazy">
           <div class="door-banner__overlay">
-            <div class="kicker kicker--jade" style="margin-bottom:10px">Авторская практика Валерии · 3 шага</div>
+            <div class="kicker kicker--sage" style="margin-bottom:10px">Авторская практика Валерии · 3 шага</div>
             <h2 class="h2">Девочка на пороге</h2>
             <p class="sub-lead" style="margin-top:12px">
               Простое упражнение, на котором сыпется 9 из 10 взрослых женщин. Пройди три сцены прямо сейчас и посмотри, как ты на самом деле обращаешься с собой.
@@ -315,7 +323,7 @@
             <div class="sim-feedback" id="simFeedback">
               <div class="sim-feedback__who">Разбор Валерии</div>
               <p class="sim-feedback__text" id="simFeedbackText"></p>
-              <button class="btn btn--jade btn--sm" type="button" id="simNext">Следующий шаг →</button>
+              <button class="btn btn--sage btn--sm" type="button" id="simNext">Следующий шаг →</button>
             </div>
           </div>
         </div>
@@ -422,7 +430,7 @@
       <div class="wrap about-grid">
         <div class="about-media">
           <div class="about-media__frame">
-            <img src="img/studio-rose.jpg" alt="Кабинет в глубоком петрольном цвете: травертиновый стол, роза с живым ростком в стеклянной вазе, блокнот и чашка кофе" width="864" height="1152" loading="lazy">
+            <img src="img/studio-rose.jpg" alt="Кабинет психолога: травертиновый стол, роза с живым ростком в стеклянной вазе, блокнот и чашка кофе" width="864" height="1152" loading="lazy">
           </div>
           <div class="about-media__cap">
             <span>Атмосферный кадр кабинета</span>
@@ -431,7 +439,7 @@
         </div>
 
         <div>
-          <div class="kicker kicker--jade">Ведущая группы</div>
+          <div class="kicker kicker--sage">Ведущая группы</div>
           <h2 class="h2">Валерия Валь</h2>
           <div class="about-tags">
             <span class="about-tag">Клинический психолог</span>
@@ -529,6 +537,6 @@
     </div>
   </footer>
 
-  <script type="module" src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
