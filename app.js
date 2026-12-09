@@ -1,21 +1,12 @@
 (() => {
   'use strict';
 
-  /* ── 0. Motion Flag (?motion=1) & Reduced Motion Helper ── */
-  const params = new URLSearchParams(window.location.search);
-  const motionParam = params.get('motion');
-  if (motionParam === '1') {
-    try { localStorage.setItem('val_motion', '1'); } catch (_) {}
-  } else if (motionParam === '0') {
-    try { localStorage.removeItem('val_motion'); } catch (_) {}
-  }
-  try {
-    if (localStorage.getItem('val_motion') === '1') {
-      document.documentElement.classList.add('force-motion');
-    }
-  } catch (_) {}
+  const NBSP = '\u00A0';
 
+  /* ── 0. Motion Flag (?motion=1|0) & Smooth Scroll ── */
+  const params = new URLSearchParams(window.location.search);
   const mqlReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   function prefersReduced() {
     return mqlReduced.matches && !document.documentElement.classList.contains('force-motion');
   }
@@ -36,55 +27,90 @@
     });
   });
 
-  /* ── 1. Three-Title Switcher (?name=1|2|3 + localStorage) ── */
+  /* ── 1. Passive IntersectionObserver Section Reveals ── */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window && !prefersReduced()) {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* ── 2. Three-Title Switcher (?name=1|2|3 + localStorage) ── */
   const TITLE_MODES = [
     {
-      docTitle: 'Не только хорошая, группа Валерии Валь',
-      glass: 'Снаружи всё правильно.',
-      day: 'Не только хорошая.',
-      name: 'Не только хорошая'
+      docTitle: 'Не только хорошая, закрытая группа Валерии Валь',
+      name: `Не${NBSP}только хорошая`,
+      heroTitle: `Не${NBSP}только хорошая.`,
+      hook:
+        `«Что${NBSP}случилось такого с${NBSP}тобой, что${NBSP}ты${NBSP}решила, будто добьёшься всего ролью хорошей девочки?»`,
+      lead:
+        `Четыре недели в${NBSP}закрытом Telegram с${NBSP}клиническим психологом и${NBSP}судебным экспертом. Чтобы спокойно называть свою цену, говорить твёрдое «нет» и${NBSP}защищать свои решения без${NBSP}срывов и${NBSP}чувства вины.`
     },
     {
-      docTitle: 'На своей стороне, группа Валерии Валь',
-      glass: 'Сначала для всех.',
-      day: 'На своей стороне.',
-      name: 'На своей стороне'
+      docTitle: 'На своей стороне, закрытая группа Валерии Валь',
+      name: `На${NBSP}своей стороне`,
+      heroTitle: `На${NBSP}своей стороне.`,
+      hook:
+        `«Кого угодно ты прикроешь и${NBSP}вытащишь. А${NBSP}когда ты в${NBSP}последний раз точно так${NBSP}же вставала на${NBSP}свою сторону?»`,
+      lead:
+        `Четыре недели в${NBSP}закрытом Telegram с${NBSP}клиническим психологом и${NBSP}судебным экспертом. Учимся перестраивать старые привычки, слышать собственные желания и${NBSP}отстаивать границы без${NBSP}лишних отчётов.`
     },
     {
-      docTitle: 'Тебе можно, группа Валерии Валь',
-      glass: 'Всем можно, тебе нельзя.',
-      day: 'Тебе можно.',
-      name: 'Тебе можно'
+      docTitle: 'Тебе можно, закрытая группа Валерии Валь',
+      name: 'Тебе можно',
+      heroTitle: 'Тебе можно.',
+      hook:
+        `«Ты давно сама себе всё доказала. Откуда внутри до${NBSP}сих пор запрет просто хотеть, просить помощи и${NBSP}брать своё?»`,
+      lead:
+        `Четыре недели в${NBSP}закрытом Telegram с${NBSP}клиническим психологом и${NBSP}судебным экспертом. Чтобы отделить свои настоящие ценности от${NBSP}чужих «положено» и${NBSP}разрешить себе выбирать деньги, время и${NBSP}отношения без${NBSP}чувства вины.`
     }
   ];
 
-  const heroGlassTitle = document.getElementById('heroGlassTitle');
+  const heroHook = document.getElementById('heroHook');
   const heroTitle = document.getElementById('heroTitle');
+  const heroLead = document.getElementById('heroLead');
   const footerTitleLine = document.getElementById('footerTitleLine');
-  const titlePills = document.querySelectorAll('.title-pill');
+  const titleTabs = document.querySelectorAll('.title-tab');
 
   let activeTitleIdx = 0;
 
   function applyTitleMode(idx, persist) {
     const safeIdx = idx >= 0 && idx < TITLE_MODES.length ? idx : 0;
+    const modeChanged = safeIdx !== activeTitleIdx;
     activeTitleIdx = safeIdx;
     const mode = TITLE_MODES[safeIdx];
 
-    document.title = mode.docTitle;
-    if (heroGlassTitle) heroGlassTitle.textContent = mode.glass;
-    if (heroTitle) heroTitle.textContent = mode.day;
-    if (footerTitleLine) {
-      footerTitleLine.textContent = `Группа «${mode.name}», 4 недели в Telegram, 8–25 участниц`;
+    if (modeChanged || persist) {
+      document.title = mode.docTitle;
+      if (heroHook) heroHook.textContent = mode.hook;
+      if (heroTitle) heroTitle.textContent = mode.heroTitle;
+      if (heroLead) heroLead.textContent = mode.lead;
+      if (footerTitleLine) {
+        footerTitleLine.textContent = `Группа «${mode.name}», 4${NBSP}недели в${NBSP}закрытом Telegram, 8–25${NBSP}участниц`;
+      }
     }
 
-    titlePills.forEach((pill, i) => {
+    titleTabs.forEach((tab, i) => {
       const active = i === safeIdx;
-      pill.classList.toggle('is-active', active);
-      pill.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
     if (persist) {
-      try { localStorage.setItem('val_title_idx', String(safeIdx)); } catch (_) {}
+      try {
+        window.localStorage.setItem('val_title_idx', String(safeIdx));
+      } catch (_) {}
     }
 
     refreshDoneDraftView();
@@ -96,138 +122,82 @@
     initTitleIdx = Number(nameParam) - 1;
   } else {
     try {
-      const savedIdx = localStorage.getItem('val_title_idx');
+      const savedIdx = window.localStorage.getItem('val_title_idx');
       if (savedIdx === '0' || savedIdx === '1' || savedIdx === '2') {
         initTitleIdx = Number(savedIdx);
       }
     } catch (_) {}
   }
 
-  titlePills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const idx = Number(pill.dataset.titleIdx);
-      applyTitleMode(idx, true);
+  titleTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      applyTitleMode(Number(tab.dataset.titleIdx), true);
     });
   });
 
-  /* ── 2. Zone 1: Threshold Hero (Scroll + Pointer Drag + Mobile Latch) ── */
-  const heroTrack = document.getElementById('aperture-hero');
-  const heroStage = heroTrack ? heroTrack.querySelector('.hero-stage') : null;
-  const doorHandle = document.getElementById('doorHandle');
-  const mobileLatch = document.getElementById('mobileLatch');
+  /* ── 3. Block 1: Hero Optical Lens (GPU-only crossfade & scale) ── */
+  const heroMedia = document.getElementById('heroMedia');
+  const lensTabs = document.querySelectorAll('.lens-tab');
+  const lensPanels = document.querySelectorAll('.hero-lens-layer');
 
-  let manualOpen = null;
-  let mobileOpenState = false;
-  let rafHeroId = null;
+  function setHeroLens(target) {
+    if (!heroMedia) return;
+    const mode = target === 'inside' ? 'inside' : 'outside';
+    heroMedia.dataset.lens = mode;
 
-  function isMobileLayout() {
-    return window.innerWidth <= 768;
-  }
-
-  function setHeroOpen(val) {
-    if (!heroTrack) return;
-    const clamped = Math.max(0, Math.min(1, val));
-    heroTrack.style.setProperty('--open', clamped.toFixed(4));
-    if (doorHandle) {
-      doorHandle.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
-    }
-  }
-
-  function syncHeroFromScroll() {
-    rafHeroId = null;
-    if (!heroTrack) return;
-
-    if (isMobileLayout()) {
-      setHeroOpen(mobileOpenState ? 1.0 : 0.25);
-      return;
-    }
-
-    if (window.scrollY < 36 && manualOpen !== null) {
-      setHeroOpen(manualOpen);
-      return;
-    }
-
-    if (window.scrollY >= 36) {
-      manualOpen = null;
-    }
-
-    const pin = heroTrack.querySelector('.hero-pin');
-    const pinH = pin ? pin.offsetHeight : window.innerHeight;
-    const maxScroll = Math.max(1, heroTrack.offsetHeight - pinH);
-    const rawProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    setHeroOpen(0.25 + rawProgress * 0.75);
-  }
-
-  function requestHeroScrollSync() {
-    if (rafHeroId !== null) return;
-    rafHeroId = window.requestAnimationFrame(syncHeroFromScroll);
-  }
-
-  window.addEventListener('scroll', requestHeroScrollSync, { passive: true });
-  window.addEventListener('resize', requestHeroScrollSync, { passive: true });
-  syncHeroFromScroll();
-
-  if (doorHandle && heroStage) {
-    let draggingHero = false;
-
-    doorHandle.addEventListener('pointerdown', (e) => {
-      if (isMobileLayout()) return;
-      draggingHero = true;
-      doorHandle.setPointerCapture(e.pointerId);
+    lensTabs.forEach((tab) => {
+      const active = tab.dataset.lensTarget === mode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
-    doorHandle.addEventListener('pointermove', (e) => {
-      if (!draggingHero) return;
-      const rect = heroStage.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const relX = (e.clientX - rect.left) / rect.width;
-      const nextOpen = Math.max(0, Math.min(1, 1 - relX / 0.40));
-      manualOpen = nextOpen;
-      setHeroOpen(nextOpen);
-    });
-
-    const stopHeroDrag = (e) => {
-      if (!draggingHero) return;
-      draggingHero = false;
-      if (doorHandle.hasPointerCapture(e.pointerId)) {
-        doorHandle.releasePointerCapture(e.pointerId);
-      }
-    };
-
-    doorHandle.addEventListener('pointerup', stopHeroDrag);
-    doorHandle.addEventListener('pointercancel', stopHeroDrag);
-
-    doorHandle.addEventListener('keydown', (e) => {
-      const current = manualOpen !== null
-        ? manualOpen
-        : parseFloat(heroTrack.style.getPropertyValue('--open') || '0.25');
-      let next = null;
-      if (e.key === 'ArrowLeft') next = Math.min(1, current + 0.15);
-      else if (e.key === 'ArrowRight') next = Math.max(0, current - 0.15);
-      else if (e.key === 'Home') next = 1;
-      else if (e.key === 'End') next = 0;
-      if (next === null) return;
-      e.preventDefault();
-      manualOpen = next;
-      setHeroOpen(next);
+    lensPanels.forEach((panel) => {
+      const active = panel.dataset.lensPanel === mode;
+      panel.classList.toggle('is-active', active);
+      panel.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
   }
 
-  if (mobileLatch) {
-    mobileLatch.addEventListener('click', () => {
-      mobileOpenState = !mobileOpenState;
-      mobileLatch.setAttribute('aria-pressed', mobileOpenState ? 'true' : 'false');
-      mobileLatch.textContent = mobileOpenState ? 'Прикрыть стекло' : 'Сдвинуть стекло';
-      setHeroOpen(mobileOpenState ? 1.0 : 0.25);
+  lensTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      setHeroLens(tab.dataset.lensTarget);
+    });
+  });
+
+  /* ── 4. Block 2: Host Voice Quote Drawer ── */
+  const voiceToggle = document.getElementById('voiceToggle');
+  const voiceDrawer = document.getElementById('voiceDrawer');
+  if (voiceToggle && voiceDrawer) {
+    voiceToggle.addEventListener('click', () => {
+      const nextOpen = voiceDrawer.hidden;
+      voiceDrawer.hidden = !nextOpen;
+      voiceDrawer.classList.toggle('is-open', nextOpen);
+      voiceToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
     });
   }
 
-  /* ── Shared Zone 5 Context Chip Store ── */
-  const contextStrip = document.getElementById('contextStrip');
-  const contextChipsEl = document.getElementById('contextChips');
+  /* ── 5. Focus Tag Store (Keeps both #preForm and #formDone in sync) ── */
+  const DRAFT_KEY = 'val_v7_draft';
+  const preForm = document.getElementById('preForm');
+  const fName = document.getElementById('fName');
+  const fContact = document.getElementById('fContact');
   const fNote = document.getElementById('fNote');
-  const contextTags = new Map();
+  const formError = document.getElementById('formError');
+  const formSubmitBtn = document.getElementById('formSubmitBtn');
+  const formDone = document.getElementById('formDone');
+  const formDoneHeadline = document.getElementById('formDoneHeadline');
+  const formDoneSub = document.getElementById('formDoneSub');
+  const formDoneTemplate = document.getElementById('formDoneTemplate');
+  const relayError = document.getElementById('relayError');
+  const copyDraftBtn = document.getElementById('copyDraftBtn');
+  const retrySubmitBtn = document.getElementById('retrySubmitBtn');
+  const tgDirectLink = document.getElementById('tgDirectLink');
+  const editDraftBtn = document.getElementById('editDraftBtn');
+
+  const focusTags = new Map();
   let userEditedNote = false;
+  let savedDraft = null;
+  let lastSubmitMode = 'draft';
 
   if (fNote) {
     fNote.addEventListener('input', () => {
@@ -235,542 +205,198 @@
     });
   }
 
-  function syncContextStrip() {
-    if (!contextStrip || !contextChipsEl) return;
-    contextChipsEl.textContent = '';
-
-    if (contextTags.size === 0) {
-      contextStrip.hidden = true;
-      if (fNote && !userEditedNote) fNote.value = '';
-      return;
-    }
-
-    contextStrip.hidden = false;
-    const summaryLabels = [];
-
-    contextTags.forEach((label, id) => {
-      summaryLabels.push(label);
-
-      const chip = document.createElement('span');
-      chip.className = 'context-chip';
-
-      const textSpan = document.createElement('span');
-      textSpan.textContent = label;
-
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.className = 'chip-remove';
-      rmBtn.setAttribute('aria-label', 'Убрать этот пункт из заявки');
-      rmBtn.textContent = '×';
-      rmBtn.addEventListener('click', () => {
-        contextTags.delete(id);
-        syncContextStrip();
-      });
-
-      chip.append(textSpan, rmBtn);
-      contextChipsEl.appendChild(chip);
-    });
-
-    if (fNote && !userEditedNote) {
-      fNote.value = summaryLabels.join('; ');
-    }
+  function syncDraftStorage() {
+    if (!savedDraft) return;
+    savedDraft.note = fNote ? fNote.value.trim() : savedDraft.note;
+    savedDraft.tags = Array.from(focusTags.entries());
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(savedDraft));
+    } catch (_) {}
   }
 
-  function upsertContextTag(id, label) {
-    contextTags.set(id, label);
-    syncContextStrip();
-  }
+  function setFocusTag(id, label, active, options = {}) {
+    const { explicitAction = false, reopenForm = false } = options;
 
-  function removeContextTag(id) {
-    if (contextTags.has(id)) {
-      contextTags.delete(id);
-      syncContextStrip();
-    }
-  }
-
-  /* ── 3. Zone 2A: Sliding Frosted Habit Bays ── */
-  const bays = document.querySelectorAll('.bay');
-  const louverCountEl = document.getElementById('louverCount');
-  const louverHintEl = document.getElementById('louverHint');
-
-  function updateLouverSummary() {
-    const openCount = document.querySelectorAll('.louver.is-open').length;
-    if (louverCountEl) louverCountEl.textContent = String(openCount);
-    if (louverHintEl) {
-      louverHintEl.textContent = openCount === 0
-        ? 'Потяни матовую створку вправо или нажми на неё'
-        : openCount === bays.length
-          ? 'Все три сценария открыты и добавлены в твой фокус'
-          : 'Отмеченные створки уже добавлены в черновик предзаписи';
-    }
-  }
-
-  function setBayOpen(bay, open) {
-    const louver = bay.querySelector('.louver');
-    if (!louver) return;
-    louver.classList.toggle('is-open', open);
-    louver.setAttribute('aria-checked', open ? 'true' : 'false');
-
-    const tagId = `bay-${bay.dataset.bayId}`;
-    const focusTag = bay.dataset.focusTag;
-    if (open && focusTag) {
-      upsertContextTag(tagId, focusTag);
+    if (active && label) {
+      focusTags.set(id, label);
     } else {
-      removeContextTag(tagId);
+      focusTags.delete(id);
     }
-    updateLouverSummary();
+
+    if (fNote) {
+      if (!userEditedNote) {
+        fNote.value = Array.from(focusTags.values()).join('; ');
+      } else if (explicitAction && active && label) {
+        const current = fNote.value.trim();
+        if (!current) {
+          fNote.value = label;
+        } else if (!current.includes(label)) {
+          fNote.value = `${current}; ${label}`;
+        }
+      }
+    }
+
+    if (savedDraft) {
+      syncDraftStorage();
+      if (reopenForm && formDone && preForm && !formDone.hidden) {
+        formDone.hidden = true;
+        preForm.hidden = false;
+      } else {
+        refreshDoneDraftView();
+      }
+    }
   }
 
-  bays.forEach((bay) => {
-    const louver = bay.querySelector('.louver');
-    if (!louver) return;
+  /* ── 6. Block 3: Recognition Folios ── */
+  const focusButtons = document.querySelectorAll('.focus-toggle');
+  focusButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const isNextActive = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', isNextActive ? 'true' : 'false');
 
-    let startX = 0;
-    let startY = 0;
-    let suppressClickUntil = 0;
+      const offLabel = btn.querySelector('.focus-btn-label--off');
+      const onLabel = btn.querySelector('.focus-btn-label--on');
+      if (offLabel) offLabel.setAttribute('aria-hidden', isNextActive ? 'true' : 'false');
+      if (onLabel) onLabel.setAttribute('aria-hidden', isNextActive ? 'false' : 'true');
 
-    louver.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      startX = e.clientX;
-      startY = e.clientY;
-    });
+      const card = btn.closest('.folio-card');
+      if (card) card.classList.toggle('is-focused', isNextActive);
 
-    louver.addEventListener('pointerup', (e) => {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        suppressClickUntil = Date.now() + 120;
-        setBayOpen(bay, dx > 0);
-      }
-    });
-
-    louver.addEventListener('click', () => {
-      if (Date.now() < suppressClickUntil) return;
-      setBayOpen(bay, !louver.classList.contains('is-open'));
-    });
-
-    const revealed = bay.querySelector('.bay-revealed');
-    if (revealed) {
-      revealed.addEventListener('click', (e) => {
-        if (e.target.closest('button, a')) return;
-        if (louver.classList.contains('is-open')) {
-          setBayOpen(bay, false);
-        }
+      setFocusTag(btn.dataset.focusId || 'pattern', btn.dataset.focusTag || '', isNextActive, {
+        explicitAction: isNextActive
       });
-    }
+    });
   });
 
-  /* ── 4. Zone 2B: Apology-Stripping Boundary Cleaner ── */
-  const TRIM_SCENARIOS = [
-    {
-      clauses: [
-        { text: 'Извини, что дёргаю в пятницу вечером.', feedback: 'Извиняешься за обычный рабочий разговор.' },
-        { text: 'Я бы правда с радостью тебя подхватила.', feedback: 'Обещаешь готовность, которой на деле нет.' },
-        { text: 'Просто сил к концу недели совсем не осталось.', feedback: 'Отчитываешься за усталость, будто сдаёшь больничный.' },
-        { text: 'Ты только не подумай, что мне всё равно.', feedback: 'Оправдываешься перед человеком, который пошёл дальше по своим делам.' }
-      ],
-      core: 'На выходных я не смогу взять эту задачу.'
-    },
-    {
-      clauses: [
-        { text: 'Слушай, я понимаю, что лишние траты сейчас ни к чему.', feedback: 'Ставишь чужое одобрение выше своего состояния.' },
-        { text: 'Я честно старалась всё успевать и с делами, и по квартире.', feedback: 'Доказываешь, что ты старательная жена и честно заслужила передышку.' },
-        { text: 'Просто к вечеру уже валюсь с ног, хотя вроде дома.', feedback: 'Обесцениваешь домашнюю нагрузку словом «вроде».' },
-        { text: 'Если ты против, я конечно как-нибудь сама дотяну.', feedback: 'Сама отменяешь свою просьбу раньше ответа мужа.' }
-      ],
-      core: 'Раз в неделю вызываем домработницу. Я устала вывозить весь быт сама.'
-    },
-    {
-      clauses: [
-        { text: 'Спасибо большое, что так переживаешь и хочешь как лучше.', feedback: 'Благодаришь за непрошеную оценку твоей жизни.' },
-        { text: 'Я прекрасно понимаю, что со стороны виднее и у тебя больше опыта.', feedback: 'Отдаёшь другому человеку право решать за тебя.' },
-        { text: 'Может быть потом я прислушаюсь и всё переделаю.', feedback: 'Даёшь пустое обещание, лишь бы быстрее закрыть разговор.' },
-        { text: 'Только не обижайся пожалуйста, ладно?', feedback: 'Бережёшь чужое настроение в момент, когда продавливают твоё.' }
-      ],
-      core: 'В своей жизни я буду решать сама.'
-    },
-    {
-      clauses: [
-        { text: 'Если по бюджету сейчас тяжело, я всё прекрасно понимаю.', feedback: 'Начинаешь оправдывать цену раньше, чем собеседник вообще открыл рот.' },
-        { text: 'У меня просто уходит много времени на такие проекты, отсюда сумма.', feedback: 'Защищаешься за свой труд, будто просишь в долг.' },
-        { text: 'Можем конечно как-нибудь упростить или подумать о скидке.', feedback: 'Сама сбиваешь себе ставку до начала переговоров.' },
-        { text: 'Если не подойдёт, вообще без проблем, ничего страшного.', feedback: 'Сразу подкладываешь путь к отступлению вместо спокойной паузы.' }
-      ],
-      core: 'Работа стоит этой суммы. Если условия подходят, можем начинать.'
-    }
+  /* ── 7. Block 4: 1-Tap Boundary Trimmer (Zero-CLS Grid Stack) ── */
+  const TRIM_FOCUS_TAGS = [
+    `Фокус из${NBSP}практики: «Моя работа стоит этой суммы. Если условия подходят, начинаем во${NBSP}вторник.»`,
+    `Фокус из${NBSP}практики: «На${NBSP}выходных я${NBSP}не${NBSP}смогу взять эту задачу. Вернусь к${NBSP}ней в${NBSP}понедельник.»`,
+    `Фокус из${NBSP}практики: «Я${NBSP}устала вывозить весь быт одна. С${NBSP}этой недели вызываем помощь по${NBSP}дому.»`
   ];
 
-  const SOFTENERS = [
-    'буду очень признательна',
-    'ничего страшного',
-    'если не сложно',
-    'не обижайтесь',
-    'не обижайся',
-    'если честно',
-    'если можно',
-    'может быть',
-    'как-нибудь',
-    'пожалуйста',
-    'постараюсь',
-    'наверное',
-    'извините',
-    'простите',
-    'конечно',
-    'извини',
-    'прости',
-    'просто',
-    'вроде'
-  ];
+  const trimCard = document.getElementById('trimmerCard');
+  const trimStage = document.getElementById('trimStage');
+  const trimTabs = document.querySelectorAll('.trim-tab');
+  const trimPanels = document.querySelectorAll('.trim-scenario');
+  const trimToggleBtn = document.getElementById('trimToggleBtn');
+  const trimTakeBtn = document.getElementById('trimTakeBtn');
 
-  const SOFTENER_REGEX = new RegExp(
-    `(^|[\\s,.;:!?()«»"'])(${SOFTENERS.join('|')})(?=$|[\\s,.;:!?()«»"'])`,
-    'gi'
-  );
+  let activeTrimIdx = 0;
+  let isTrimmed = false;
+  let trimTakeTimer = null;
 
-  const trimmerRoot = document.getElementById('boundaryTrimmer');
-  const trimmerTabs = document.querySelectorAll('.trimmer-tab');
-  const trimmerCustomBox = document.getElementById('trimmerCustomBox');
-  const customPhraseInput = document.getElementById('customPhraseInput');
-  const trimmerClausesEl = document.getElementById('trimmerClauses');
-  const trimmerNoteEl = document.getElementById('trimmerNote');
-  const trimSlider = document.getElementById('trimSlider');
-  const trimStepBtn = document.getElementById('trimStepBtn');
-  const trimResetBtn = document.getElementById('trimResetBtn');
-  const trimCopyBtn = document.getElementById('trimCopyBtn');
-  const trimSendBtn = document.getElementById('trimSendBtn');
-
-  let activeScenario = 0; // 0..3 or 'custom'
-  let struckSet = new Set();
-  let lastStruckFeedback = '';
-  let customSegments = []; // { type: 'plain'|'softener', text, tokenIndex? }
-  let customTokenCount = 0;
-
-  function countWords(text) {
-    const trimmed = text.trim();
-    return trimmed ? trimmed.split(/\s+/).length : 0;
+  function setTrimTakeAdded(added) {
+    if (!trimTakeBtn) return;
+    trimTakeBtn.classList.toggle('is-added', added);
+    const idleEl = trimTakeBtn.querySelector('.trim-take-label--idle');
+    const doneEl = trimTakeBtn.querySelector('.trim-take-label--done');
+    if (idleEl) idleEl.setAttribute('aria-hidden', added ? 'true' : 'false');
+    if (doneEl) doneEl.setAttribute('aria-hidden', added ? 'false' : 'true');
   }
 
-  function formatRemovedCount(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return `Убрано ${n} лишнее слово`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `Убрано ${n} лишних слова`;
-    return `Убрано ${n} лишних слов`;
-  }
+  function renderTrimState() {
+    if (!trimStage) return;
+    trimStage.dataset.trimmed = isTrimmed ? 'true' : 'false';
+    if (trimCard) trimCard.dataset.trimmed = isTrimmed ? 'true' : 'false';
 
-  function parseCustomPhrase(raw) {
-    const input = raw.trim() || 'Извини пожалуйста, может быть получится перенести, я просто совсем не успеваю, не обижайся';
-    const segments = [];
-    let lastIndex = 0;
-    let tokenIdx = 0;
-    SOFTENER_REGEX.lastIndex = 0;
-
-    let match;
-    while ((match = SOFTENER_REGEX.exec(input)) !== null) {
-      const leadSep = match[1];
-      const word = match[2];
-      const wordStart = match.index + leadSep.length;
-
-      if (wordStart > lastIndex) {
-        segments.push({ type: 'plain', text: input.slice(lastIndex, wordStart) });
-      }
-      segments.push({ type: 'softener', text: word, tokenIdx: tokenIdx++ });
-      lastIndex = wordStart + word.length;
-    }
-
-    if (lastIndex < input.length) {
-      segments.push({ type: 'plain', text: input.slice(lastIndex) });
-    }
-
-    customSegments = segments;
-    customTokenCount = tokenIdx;
-  }
-
-  function getCleanPhrase() {
-    if (activeScenario === 'custom') {
-      const joined = customSegments
-        .filter((seg) => seg.type === 'plain' || !struckSet.has(seg.tokenIdx))
-        .map((seg) => seg.text)
-        .join('')
-        .replace(/\s+([,.!?])/g, '$1')
-        .replace(/([,.])\s*([,.])+/g, '$1')
-        .replace(/^[\s,.;:]+/, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-      if (!joined) return '';
-      return joined.charAt(0).toUpperCase() + joined.slice(1);
-    }
-
-    const sc = TRIM_SCENARIOS[activeScenario];
-    const parts = [];
-    sc.clauses.forEach((cl, idx) => {
-      if (!struckSet.has(idx)) parts.push(cl.text);
-    });
-    parts.push(sc.core);
-    return parts.join(' ').trim();
-  }
-
-  function updateTrimmerMetrics() {
-    const totalRemovable = activeScenario === 'custom'
-      ? customTokenCount
-      : TRIM_SCENARIOS[activeScenario].clauses.length;
-
-    const struckCount = struckSet.size;
-    const ratio = totalRemovable > 0 ? struckCount / totalRemovable : 1;
-    const wdth = 100 + ratio * 22;
-
-    if (trimmerRoot) {
-      trimmerRoot.style.setProperty('--trim-wdth', wdth.toFixed(1));
-    }
-
-    if (trimSlider) {
-      trimSlider.max = String(totalRemovable);
-      trimSlider.value = String(struckCount);
-      trimSlider.disabled = totalRemovable === 0;
-    }
-
-    if (trimStepBtn) {
-      trimStepBtn.disabled = totalRemovable === 0 || struckCount >= totalRemovable;
-    }
-
-    if (!trimmerNoteEl) return;
-
-    if (activeScenario === 'custom') {
-      if (customTokenCount === 0) {
-        trimmerNoteEl.textContent =
-          'Здесь уже нет оправданий. Добавь «извини», «просто» или «не обижайся», чтобы проверить разницу.';
-      } else if (struckCount >= customTokenCount) {
-        trimmerNoteEl.textContent = 'Лишняя вежливость снята. Фраза звучит коротко и спокойно.';
-      } else {
-        trimmerNoteEl.textContent =
-          'Нашли мягкие оговорки. Нажми на подсвеченное слово или двигай ползунок, чтобы оставить суть.';
-      }
-      return;
-    }
-
-    const sc = TRIM_SCENARIOS[activeScenario];
-    let removedWords = 0;
-    sc.clauses.forEach((cl, idx) => {
-      if (struckSet.has(idx)) removedWords += countWords(cl.text);
+    trimTabs.forEach((tab, i) => {
+      const active = i === activeTrimIdx;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
-    if (struckCount === 0) {
-      trimmerNoteEl.textContent =
-        'Перед главной мыслью стоят четыре страховки вежливости. Нажми на любую или сдвинь ползунок.';
-    } else if (struckCount >= sc.clauses.length) {
-      trimmerNoteEl.textContent =
-        `${formatRemovedCount(removedWords)}. Осталась одна спокойная мысль без отчётов и извинений.`;
-    } else {
-      const noteTail = lastStruckFeedback ? ` ${lastStruckFeedback}` : '';
-      trimmerNoteEl.textContent = `${formatRemovedCount(removedWords)}.${noteTail}`;
+    trimPanels.forEach((panel, i) => {
+      const active = i === activeTrimIdx;
+      panel.classList.toggle('is-active', active);
+      panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+
+      const softLayer = panel.querySelector('.trim-layer--soft');
+      const firmLayer = panel.querySelector('.trim-layer--firm');
+      if (softLayer) softLayer.setAttribute('aria-hidden', active && !isTrimmed ? 'false' : 'true');
+      if (firmLayer) firmLayer.setAttribute('aria-hidden', active && isTrimmed ? 'false' : 'true');
+    });
+
+    if (trimToggleBtn) {
+      trimToggleBtn.setAttribute('aria-pressed', isTrimmed ? 'true' : 'false');
+      const softBtnLabel = trimToggleBtn.querySelector('.trim-btn-label--soft');
+      const firmBtnLabel = trimToggleBtn.querySelector('.trim-btn-label--firm');
+      if (softBtnLabel) softBtnLabel.setAttribute('aria-hidden', isTrimmed ? 'true' : 'false');
+      if (firmBtnLabel) firmBtnLabel.setAttribute('aria-hidden', isTrimmed ? 'false' : 'true');
+    }
+
+    if (trimTakeBtn) {
+      trimTakeBtn.classList.toggle('is-visible', isTrimmed);
+      trimTakeBtn.tabIndex = isTrimmed ? 0 : -1;
+      trimTakeBtn.setAttribute('aria-hidden', isTrimmed ? 'false' : 'true');
     }
   }
 
-  function renderTrimmer() {
-    if (!trimmerClausesEl) return;
-    trimmerClausesEl.textContent = '';
-
-    if (trimmerCustomBox) {
-      trimmerCustomBox.hidden = activeScenario !== 'custom';
-    }
-
-    if (activeScenario === 'custom') {
-      parseCustomPhrase(customPhraseInput ? customPhraseInput.value : '');
-      customSegments.forEach((seg) => {
-        if (seg.type === 'plain') {
-          const span = document.createElement('span');
-          span.className = customTokenCount === struckSet.size ? 'trimmer-core' : 'trimmer-plain-chunk';
-          span.textContent = seg.text;
-          trimmerClausesEl.appendChild(span);
-        } else {
-          const isStruck = struckSet.has(seg.tokenIdx);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `clause-btn${isStruck ? ' is-struck' : ''}`;
-          btn.setAttribute('aria-pressed', isStruck ? 'true' : 'false');
-          btn.textContent = seg.text;
-          btn.addEventListener('click', () => {
-            if (struckSet.has(seg.tokenIdx)) {
-              struckSet.delete(seg.tokenIdx);
-            } else {
-              struckSet.add(seg.tokenIdx);
-            }
-            renderTrimmer();
-          });
-          trimmerClausesEl.appendChild(btn);
-        }
-      });
-    } else {
-      const sc = TRIM_SCENARIOS[activeScenario];
-      sc.clauses.forEach((cl, idx) => {
-        const isStruck = struckSet.has(idx);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `clause-btn${isStruck ? ' is-struck' : ''}`;
-        btn.setAttribute('aria-pressed', isStruck ? 'true' : 'false');
-        btn.textContent = cl.text;
-        btn.addEventListener('click', () => {
-          if (struckSet.has(idx)) {
-            struckSet.delete(idx);
-          } else {
-            struckSet.add(idx);
-            lastStruckFeedback = cl.feedback;
-          }
-          renderTrimmer();
-        });
-        trimmerClausesEl.appendChild(btn);
-      });
-
-      const coreSpan = document.createElement('span');
-      coreSpan.className = 'trimmer-core';
-      coreSpan.textContent = sc.core;
-      trimmerClausesEl.appendChild(coreSpan);
-    }
-
-    updateTrimmerMetrics();
-  }
-
-  trimmerTabs.forEach((tab) => {
+  trimTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const next = tab.dataset.scenario === 'custom' ? 'custom' : Number(tab.dataset.scenario);
-      activeScenario = next;
-      struckSet = new Set();
-      lastStruckFeedback = '';
-      trimmerTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      renderTrimmer();
+      const nextIdx = Number(tab.dataset.trimIdx);
+      if (nextIdx >= 0 && nextIdx < trimPanels.length) {
+        activeTrimIdx = nextIdx;
+        isTrimmed = false;
+        setTrimTakeAdded(false);
+        renderTrimState();
+      }
     });
   });
 
-  if (customPhraseInput) {
-    customPhraseInput.addEventListener('input', () => {
-      struckSet = new Set();
-      renderTrimmer();
+  if (trimToggleBtn) {
+    trimToggleBtn.addEventListener('click', () => {
+      isTrimmed = !isTrimmed;
+      setTrimTakeAdded(false);
+      renderTrimState();
     });
   }
 
-  if (trimSlider) {
-    trimSlider.addEventListener('input', () => {
-      const count = Number(trimSlider.value);
-      struckSet = new Set();
-      for (let i = 0; i < count; i += 1) {
-        struckSet.add(i);
+  if (trimTakeBtn) {
+    trimTakeBtn.addEventListener('click', () => {
+      const tag = TRIM_FOCUS_TAGS[activeTrimIdx];
+      if (tag) {
+        setFocusTag('trimmer', tag, true, { explicitAction: true, reopenForm: true });
       }
-      if (activeScenario !== 'custom' && count > 0) {
-        lastStruckFeedback = TRIM_SCENARIOS[activeScenario].clauses[count - 1].feedback;
-      } else {
-        lastStruckFeedback = '';
-      }
-      renderTrimmer();
+      setTrimTakeAdded(true);
+      window.clearTimeout(trimTakeTimer);
+      trimTakeTimer = window.setTimeout(() => {
+        setTrimTakeAdded(false);
+      }, 2200);
     });
   }
 
-  if (trimStepBtn) {
-    trimStepBtn.addEventListener('click', () => {
-      const total = activeScenario === 'custom'
-        ? customTokenCount
-        : TRIM_SCENARIOS[activeScenario].clauses.length;
-      for (let i = 0; i < total; i += 1) {
-        if (!struckSet.has(i)) {
-          struckSet.add(i);
-          if (activeScenario !== 'custom') {
-            lastStruckFeedback = TRIM_SCENARIOS[activeScenario].clauses[i].feedback;
-          }
-          break;
-        }
-      }
-      renderTrimmer();
-    });
-  }
-
-  if (trimResetBtn) {
-    trimResetBtn.addEventListener('click', () => {
-      struckSet = new Set();
-      lastStruckFeedback = '';
-      renderTrimmer();
-    });
-  }
-
-  async function copyTextSafe(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  }
-
-  if (trimCopyBtn) {
-    let copyTimer = null;
-    trimCopyBtn.addEventListener('click', async () => {
-      const clean = getCleanPhrase();
-      if (!clean) return;
-      try {
-        await copyTextSafe(clean);
-        trimCopyBtn.textContent = 'Фраза скопирована';
-        clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
-          trimCopyBtn.textContent = 'Скопировать чистую фразу';
-        }, 2000);
-      } catch (_) {}
-    });
-  }
-
-  if (trimSendBtn) {
-    trimSendBtn.addEventListener('click', () => {
-      const clean = getCleanPhrase();
-      if (!clean) return;
-      upsertContextTag('trimmer', `Моя фраза без оправданий: «${clean}»`);
-      scrollToElement(document.getElementById('exit'));
-    });
-  }
-
-  renderTrimmer();
-
-  /* ── 5. Zone 3: Doorway Threshold Simulator («Девочка на пороге») ── */
+  /* ── 8. Block 5: Girl on the Threshold (#door-chamber) ── */
   const DOOR_ACTS = [
     {
-      title: 'Акт 1 из 3: опека у двери',
+      title: `Акт 1 из${NBSP}3: опека у${NBSP}двери`,
       prompt:
-        'Открывается дверь. На пороге стоит сотрудница опеки с маленькой девочкой, которая смотрит настороженно. Это ты сама, просто в детстве. Теперь нет мамы, папы и подружек, которые решают за тебя. Ответственность за неё передали в твои руки. Что ты скажешь ей первой фразой?',
-      choiceA: 'Подожди пока в коридоре, я доделаю срочные дела',
-      openA: 0.12,
+        `Открывается дверь. Сотрудница опеки передаёт маленькую девочку под${NBSP}твою полную ответственность. Это${NBSP}ты${NBSP}сама в${NBSP}детстве. Мамы, папы и${NBSP}подружек, которые решали за${NBSP}тебя, больше рядом нет. Что${NBSP}скажешь ей${NBSP}первой фразой?`,
+      choiceA: `Подожди пока в${NBSP}коридоре, я${NBSP}доделаю срочные дела`,
       feedbackA:
-        'Привычка снова оставляет тебя ждать за порогом, пока ты закрываешь чужие списки. Безопасность начинается с простого обещания не бросать себя.',
-      choiceB: 'Заходи. Я всегда буду на твоей стороне',
-      openB: 0.55
+        `Привычка снова ставит чужие списки впереди. Базовая безопасность начинается с${NBSP}обещания не${NBSP}бросать себя.`,
+      choiceB: `Заходи. Я${NBSP}всегда буду на${NBSP}твоей стороне`,
+      stepB: '1'
     },
     {
-      title: 'Акт 2 из 3: чем накормить',
+      title: `Акт 2 из${NBSP}3: суп или чипсы`,
       prompt:
-        'Время обеда. Почти все взрослые женщины отвечают одинаково: надо покормить ребёнка чем-то полезным, сварить суп. Подвох в том, что у неё раньше вообще никто не спрашивал, чего хочет она.',
+        `Пора кормить ребёнка. Почти все взрослые женщины отвечают одинаково: надо сварить полезный суп. Подвох в${NBSP}том, что раньше у${NBSP}этой девочки вообще никто не${NBSP}спрашивал, чего хочет она.`,
       choiceA: 'Сварить полезный суп, как положено',
-      openA: 0.42,
       feedbackA:
-        'Полезный суп звучит правильно, только он снова вырос из слова «надо». Если один раз она выберет чипсы и шоколадку, катастрофы не случится. Зато она впервые окажется услышанной.',
-      choiceB: 'Спросить прямо: чего хочешь ты прямо сейчас?',
-      openB: 0.78
+        `Правильно, только снова выросло из${NBSP}чужого слова «надо». Если один раз она выберет чипсы и${NBSP}шоколадку, катастрофы не${NBSP}случится, зато её${NBSP}впервые услышат.`,
+      choiceB: `Спросить прямо: чего хочешь ты${NBSP}сейчас?`,
+      stepB: '2'
     },
     {
-      title: 'Акт 3 из 3: звонок из садика',
+      title: `Акт 3 из${NBSP}3: звонок из${NBSP}садика`,
       prompt:
-        'Ребёнок пошёл в детский сад. Посреди дня звонит воспитательница: «Ваша девочка укусила мальчика, срочно приходите разбираться». Как реагируешь в первую секунду?',
-      choiceA: 'Сразу отчитаю её при всех, чтобы перед взрослыми не было стыдно',
-      openA: 0.50,
+        `Девочка пошла в${NBSP}детский сад. Посреди дня звонит воспитательница: «Ваша девочка укусила мальчика, срочно приходите разбираться». Как${NBSP}реагируешь в${NBSP}первую секунду?`,
+      choiceA: `Сразу отчитаю её${NBSP}при всех, чтобы перед взрослыми не${NBSP}было стыдно`,
       feedbackA:
-        'Снова выбираешь чужой взгляд вместо защиты своей границы. Разбираться, кто прав и кто виноват, спокойно пойдёте домой. Сначала за неё надо встать стеной.',
+        `Снова выбираешь чужой взгляд. Выяснять, что${NBSP}произошло, вы${NBSP}спокойно будете уже дома. Сначала за${NBSP}неё нужно встать стеной.`,
       choiceB: 'Сначала встать перед ней стеной, вопросы задам уже дома',
-      openB: 1.0
+      stepB: '3'
     }
   ];
 
@@ -786,22 +412,19 @@
   const doorApplyBtn = document.getElementById('doorApplyBtn');
   const doorReplayBtn = document.getElementById('doorReplayBtn');
 
-  let currentAct = 0;
+  let currentDoorAct = 0;
+  let maxCompletedAct = -1;
 
-  function setDoorOpen(openRatio, unlocked) {
-    if (!doorChamber) return;
-    doorChamber.style.setProperty('--door-open', String(openRatio));
-    doorChamber.dataset.doorState = unlocked ? 'unlocked' : 'locked';
-  }
-
-  function renderDoorAct(idx, showFeedback) {
-    currentAct = idx;
+  function renderDoorAct(idx) {
+    currentDoorAct = idx;
     const act = DOOR_ACTS[idx];
     if (!act) return;
 
     doorActPips.forEach((pip, i) => {
-      pip.classList.toggle('is-done', i < idx);
+      const done = i <= maxCompletedAct && i !== idx;
+      pip.classList.toggle('is-done', done);
       pip.classList.toggle('is-active', i === idx);
+      pip.disabled = i > maxCompletedAct + 1 || i === idx;
     });
 
     if (doorActTitle) doorActTitle.textContent = act.title;
@@ -809,41 +432,57 @@
       doorActPrompt.textContent = act.prompt;
       doorActPrompt.hidden = false;
     }
-    if (doorChoiceA) doorChoiceA.textContent = act.choiceA;
+    if (doorChoiceA) {
+      doorChoiceA.textContent = act.choiceA;
+      doorChoiceA.classList.remove('is-habit-picked');
+    }
     if (doorChoiceB) doorChoiceB.textContent = act.choiceB;
-
     if (doorChoices) doorChoices.hidden = false;
     if (doorFinale) doorFinale.hidden = true;
     if (doorFeedback) {
-      doorFeedback.hidden = !showFeedback;
-      if (!showFeedback) doorFeedback.textContent = '';
+      doorFeedback.hidden = true;
+      doorFeedback.textContent = '';
     }
   }
 
+  doorActPips.forEach((pip) => {
+    pip.addEventListener('click', () => {
+      const targetIdx = Number(pip.dataset.actPip);
+      if (targetIdx <= maxCompletedAct + 1 && targetIdx < DOOR_ACTS.length) {
+        if (doorChamber) doorChamber.dataset.doorStep = String(targetIdx);
+        renderDoorAct(targetIdx);
+      }
+    });
+  });
+
   if (doorChoiceA) {
     doorChoiceA.addEventListener('click', () => {
-      const act = DOOR_ACTS[currentAct];
-      setDoorOpen(act.openA, false);
-      if (doorFeedback) {
-        doorFeedback.textContent = act.feedbackA;
-        doorFeedback.hidden = false;
-      }
+      const act = DOOR_ACTS[currentDoorAct];
+      if (!act || !doorFeedback) return;
+      doorChoiceA.classList.add('is-habit-picked');
+      doorFeedback.textContent = act.feedbackA;
+      doorFeedback.hidden = false;
     });
   }
 
   if (doorChoiceB) {
     doorChoiceB.addEventListener('click', () => {
-      const act = DOOR_ACTS[currentAct];
-      if (currentAct < DOOR_ACTS.length - 1) {
-        setDoorOpen(act.openB, false);
-        renderDoorAct(currentAct + 1, false);
+      const act = DOOR_ACTS[currentDoorAct];
+      if (!act) return;
+      if (currentDoorAct > maxCompletedAct) {
+        maxCompletedAct = currentDoorAct;
+      }
+      if (doorChamber) doorChamber.dataset.doorStep = act.stepB;
+
+      if (currentDoorAct < DOOR_ACTS.length - 1) {
+        renderDoorAct(currentDoorAct + 1);
       } else {
-        setDoorOpen(act.openB, true);
         doorActPips.forEach((pip) => {
           pip.classList.remove('is-active');
           pip.classList.add('is-done');
+          pip.disabled = false;
         });
-        if (doorActTitle) doorActTitle.textContent = 'Порог пройден: ты встала на свою сторону';
+        if (doorActTitle) doorActTitle.textContent = 'Порог пройден: ты встала на\u00A0свою сторону';
         if (doorActPrompt) doorActPrompt.hidden = true;
         if (doorChoices) doorChoices.hidden = true;
         if (doorFeedback) doorFeedback.hidden = true;
@@ -854,88 +493,152 @@
 
   if (doorApplyBtn) {
     doorApplyBtn.addEventListener('click', () => {
-      upsertContextTag('door', 'Девочка на пороге: сначала встаю на свою сторону');
+      setFocusTag('door', `Девочка на${NBSP}пороге: сначала встаю на${NBSP}свою сторону`, true, {
+        explicitAction: true,
+        reopenForm: true
+      });
       scrollToElement(document.getElementById('exit'));
+      if (fName && !fName.value.trim()) {
+        window.setTimeout(() => fName.focus(), 320);
+      }
     });
   }
 
   if (doorReplayBtn) {
     doorReplayBtn.addEventListener('click', () => {
-      setDoorOpen(0.28, false);
-      renderDoorAct(0, false);
+      maxCompletedAct = -1;
+      if (doorChamber) doorChamber.dataset.doorStep = '0';
+      renderDoorAct(0);
     });
   }
 
-  /* ── 6. Zone 4: Program Stages & Voice Card ── */
-  const stageRows = document.querySelectorAll('.stage-row');
-  stageRows.forEach((row) => {
-    const btn = row.querySelector('.stage-btn');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      stageRows.forEach((other) => {
-        const isCurrent = other === row;
-        other.classList.toggle('is-active', isCurrent);
-        const otherBtn = other.querySelector('.stage-btn');
-        if (otherBtn) otherBtn.setAttribute('aria-expanded', isCurrent ? 'true' : 'false');
-      });
-    });
-  });
-
-  const voiceToggle = document.getElementById('voiceToggle');
-  const voiceDrawer = document.getElementById('voiceDrawer');
-  if (voiceToggle && voiceDrawer) {
-    voiceToggle.addEventListener('click', () => {
-      const nextOpen = voiceDrawer.hidden;
-      voiceDrawer.hidden = !nextOpen;
-      voiceToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    });
-  }
-
-  /* ── 7. Zone 5: Stateful Pre-Registration Draft Form ── */
-  const DRAFT_KEY = 'val_v6_draft';
-  const preForm = document.getElementById('preForm');
-  const fName = document.getElementById('fName');
-  const fContact = document.getElementById('fContact');
-  const formError = document.getElementById('formError');
-  const formDone = document.getElementById('formDone');
-  const formDoneHeadline = document.getElementById('formDoneHeadline');
-  const formDoneTemplate = document.getElementById('formDoneTemplate');
-  const copyDraftBtn = document.getElementById('copyDraftBtn');
-  const tgDirectLink = document.getElementById('tgDirectLink');
-  const editDraftBtn = document.getElementById('editDraftBtn');
-
-  let savedDraft = null;
-
+  /* ── 9. Block 7: Relay-Ready Pre-Registration & Draft ── */
   function buildDraftTemplateText(draft) {
     const titleName = TITLE_MODES[activeTitleIdx].name;
-    const focus = draft.note && draft.note.trim() ? draft.note.trim() : 'пока без уточнения';
-    return `Привет, Валерия. Хочу в ближайший поток группы «${titleName}». Меня зовут ${draft.name}, контакт: ${draft.contact}. Мой фокус: ${focus}.`;
+    const focusText = draft.note && draft.note.trim()
+      ? draft.note.trim()
+      : 'хочу обсудить запрос на\u00A0знакомстве';
+    return `Привет, Валерия. Хочу записаться на${NBSP}знакомство в${NBSP}ближайший поток группы «${titleName}». Меня зовут ${draft.name}, контакт: ${draft.contact}. Мой фокус: ${focusText}.`;
+  }
+
+  async function copyTextSafe(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
   }
 
   function refreshDoneDraftView() {
     if (!savedDraft || !formDone || formDone.hidden) return;
-    if (formDoneHeadline) {
-      formDoneHeadline.textContent = `${savedDraft.name}, черновик заявки сохранён для контакта ${savedDraft.contact}.`;
+    if (lastSubmitMode === 'relay-ok') {
+      if (formDoneHeadline) formDoneHeadline.textContent = `${savedDraft.name}, заявка отправлена.`;
+      if (formDoneSub) {
+        formDoneSub.textContent = `Валерия напишет на${NBSP}${savedDraft.contact}, чтобы познакомиться и${NBSP}прислать стоимость с${NBSP}расписанием ближайшего потока.`;
+      }
+      if (formDoneTemplate) formDoneTemplate.hidden = true;
+      if (copyDraftBtn) copyDraftBtn.hidden = true;
+      if (retrySubmitBtn) retrySubmitBtn.hidden = true;
+      if (relayError) relayError.hidden = true;
+      if (tgDirectLink) tgDirectLink.hidden = true;
+      return;
     }
+
+    const templateText = buildDraftTemplateText(savedDraft);
+    const handle = preForm ? (preForm.dataset.tgHandle || '').trim().replace(/^@/, '') : '';
+
+    if (lastSubmitMode === 'relay-error') {
+      if (formDoneHeadline) formDoneHeadline.textContent = 'Не\u00A0удалось отправить заявку';
+      if (formDoneSub) {
+        formDoneSub.textContent = `Попробуй повторить отправку или${NBSP}скопируй готовое сообщение.`;
+      }
+      if (relayError) {
+        relayError.textContent = 'Сервер временно не\u00A0отвечает.';
+        relayError.hidden = false;
+      }
+      if (retrySubmitBtn) retrySubmitBtn.hidden = false;
+    } else if (handle) {
+      if (formDoneHeadline) {
+        formDoneHeadline.textContent = `${savedDraft.name}, текст заявки готов.`;
+      }
+      if (formDoneSub) {
+        formDoneSub.textContent = `Скопируй сообщение ниже и${NBSP}отправь Валерии в${NBSP}Telegram по${NBSP}кнопке под${NBSP}формой. Валерия ответит лично, познакомится и${NBSP}пришлёт дату старта с${NBSP}условиями.`;
+      }
+      if (relayError) relayError.hidden = true;
+      if (retrySubmitBtn) retrySubmitBtn.hidden = true;
+    } else {
+      if (formDoneHeadline) {
+        formDoneHeadline.textContent = `${savedDraft.name}, черновик заявки сохранён в${NBSP}этом браузере.`;
+      }
+      if (formDoneSub) {
+        formDoneSub.textContent = `В${NBSP}тестовом предпросмотре автоотправка ещё не${NBSP}подключена. Скопируй готовое сообщение ниже, чтобы не${NBSP}потерять свой запрос и${NBSP}передать его Валерии в${NBSP}личной переписке, когда она откроет запись на${NBSP}поток.`;
+      }
+      if (relayError) relayError.hidden = true;
+      if (retrySubmitBtn) retrySubmitBtn.hidden = true;
+    }
+
     if (formDoneTemplate) {
-      formDoneTemplate.textContent = buildDraftTemplateText(savedDraft);
+      formDoneTemplate.textContent = templateText;
+      formDoneTemplate.hidden = false;
+    }
+    if (copyDraftBtn) copyDraftBtn.hidden = false;
+
+    if (tgDirectLink) {
+      if (handle) {
+        tgDirectLink.href = `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent(templateText)}`;
+        tgDirectLink.hidden = false;
+      } else {
+        tgDirectLink.hidden = true;
+      }
     }
   }
 
-  function showFormDone(draft) {
+  function showFormDone(draft, mode) {
     savedDraft = draft;
+    lastSubmitMode = mode;
     if (preForm) preForm.hidden = true;
     if (formDone) formDone.hidden = false;
     if (formError) formError.hidden = true;
     refreshDoneDraftView();
+  }
 
-    if (tgDirectLink && preForm) {
-      const handle = (preForm.dataset.tgHandle || '').trim().replace(/^@/, '');
-      if (handle) {
-        tgDirectLink.href = `https://t.me/${encodeURIComponent(handle)}`;
-        tgDirectLink.hidden = false;
-      } else {
-        tgDirectLink.hidden = true;
+  async function submitToRelay(relayUrl, draft) {
+    if (formSubmitBtn) {
+      formSubmitBtn.disabled = true;
+      formSubmitBtn.textContent = 'Отправляем...';
+    }
+
+    const payload = {
+      name: draft.name,
+      contact: draft.contact,
+      note: draft.note,
+      titleChoice: TITLE_MODES[activeTitleIdx].name,
+      selectedFocuses: Array.from(focusTags.values()),
+      page: window.location.href
+    };
+
+    try {
+      const res = await fetch(relayUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Relay error');
+      showFormDone(draft, 'relay-ok');
+    } catch (_) {
+      showFormDone(draft, 'relay-error');
+    } finally {
+      if (formSubmitBtn) {
+        formSubmitBtn.disabled = false;
+        formSubmitBtn.textContent = `Отправить заявку в${NBSP}предзапись`;
       }
     }
   }
@@ -958,14 +661,28 @@
         name: nameVal,
         contact: contactVal,
         note: noteVal,
-        tags: Array.from(contextTags.entries())
+        tags: Array.from(focusTags.entries())
       };
 
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       } catch (_) {}
 
-      showFormDone(draft);
+      const relayUrl = (preForm.dataset.relayUrl || '').trim();
+      if (relayUrl) {
+        submitToRelay(relayUrl, draft);
+      } else {
+        showFormDone(draft, 'draft');
+      }
+    });
+  }
+
+  if (retrySubmitBtn && preForm) {
+    retrySubmitBtn.addEventListener('click', () => {
+      const relayUrl = (preForm.dataset.relayUrl || '').trim();
+      if (relayUrl && savedDraft) {
+        submitToRelay(relayUrl, savedDraft);
+      }
     });
   }
 
@@ -975,10 +692,10 @@
       if (!savedDraft) return;
       try {
         await copyTextSafe(buildDraftTemplateText(savedDraft));
-        copyDraftBtn.textContent = 'Текст заявки скопирован';
-        clearTimeout(draftCopyTimer);
-        draftCopyTimer = setTimeout(() => {
-          copyDraftBtn.textContent = 'Скопировать текст заявки';
+        copyDraftBtn.textContent = 'Сообщение скопировано';
+        window.clearTimeout(draftCopyTimer);
+        draftCopyTimer = window.setTimeout(() => {
+          copyDraftBtn.textContent = 'Скопировать сообщение';
         }, 2000);
       } catch (_) {}
     });
@@ -992,9 +709,9 @@
     });
   }
 
-  // Restore saved draft & apply initial title mode
+  // Restore saved draft & mark corresponding Pattern focus buttons
   try {
-    const rawDraft = localStorage.getItem(DRAFT_KEY);
+    const rawDraft = window.localStorage.getItem(DRAFT_KEY);
     if (rawDraft) {
       const parsed = JSON.parse(rawDraft);
       if (parsed && parsed.name && parsed.contact) {
@@ -1007,12 +724,23 @@
         if (Array.isArray(parsed.tags)) {
           parsed.tags.forEach(([k, v]) => {
             if (typeof k === 'string' && typeof v === 'string') {
-              contextTags.set(k, v);
+              focusTags.set(k, v);
             }
           });
-          syncContextStrip();
+          focusButtons.forEach((btn) => {
+            const active = focusTags.has(btn.dataset.focusId || '');
+            if (active) {
+              btn.setAttribute('aria-pressed', 'true');
+              const offLabel = btn.querySelector('.focus-btn-label--off');
+              const onLabel = btn.querySelector('.focus-btn-label--on');
+              if (offLabel) offLabel.setAttribute('aria-hidden', 'true');
+              if (onLabel) onLabel.setAttribute('aria-hidden', 'false');
+              const card = btn.closest('.folio-card');
+              if (card) card.classList.add('is-focused');
+            }
+          });
         }
-        showFormDone(parsed);
+        showFormDone(parsed, 'draft');
       }
     }
   } catch (_) {}
