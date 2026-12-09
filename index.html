@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Не только хорошая — группа Валерии Валь</title>
   <meta name="description" content="Месячная группа в Telegram с клиническим психологом и судебным экспертом Валерией Валь. Для женщин 30+, которым тесно в роли хорошей и удобной девочки.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23F4F4F0'/%3E%3Crect x='16' width='16' height='32' fill='%230A1B1F'/%3E%3Crect x='15' width='2' height='32' fill='%233BE0BE'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23F5F5F1'/%3E%3Crect x='16' width='16' height='32' fill='%23071418'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%233CE0BE'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Черновая полоса для Влада и Валерии: живой переключатель трёх названий -->
+  <!-- Черновая полоса с переключателем трёх названий -->
   <aside class="draft-bar" aria-label="Панель черновика">
     <div class="draft-bar__inner">
       <div class="draft-bar__group">
@@ -21,11 +21,11 @@
         <button class="draft-pill" type="button" data-variant="1">На своей стороне</button>
         <button class="draft-pill" type="button" data-variant="2">Тебе можно</button>
       </div>
-      <span class="draft-bar__note">Кадры временные · цены убраны до утверждения</span>
+      <span class="draft-bar__note">3D-визуал на согласование · цены убраны до утверждения</span>
     </div>
   </aside>
 
-  <!-- Шапка с живым индикатором «Фасад / Тень», который выравнивается по прокрутке -->
+  <!-- Адаптивная шапка с живым индикатором баланса -->
   <header class="site-header" id="siteHeader">
     <div class="wrap site-header__inner">
       <a href="#top" class="brand">
@@ -37,7 +37,6 @@
         <span class="balance-meter__side balance-meter__side--left" id="meterLeft">Фасад 88%</span>
         <div class="balance-meter__track">
           <div class="balance-meter__fill" id="meterFill"></div>
-          <div class="balance-meter__center"></div>
         </div>
         <span class="balance-meter__side balance-meter__side--right" id="meterRight">Тень 12%</span>
       </div>
@@ -46,64 +45,56 @@
         <a href="#test" class="nav-link">Мини-тест</a>
         <a href="#door" class="nav-link">Упражнение</a>
         <a href="#program" class="nav-link">Программа</a>
-        <a href="#apply" class="btn btn--primary btn--sm" id="headerCta">Предзапись</a>
+        <a href="#apply" class="btn btn--jade btn--sm" id="headerCta">Предзапись</a>
       </div>
     </div>
   </header>
 
   <main id="top">
 
-    <!-- 1. HERO: ИНТЕРАКТИВНЫЙ РАЗЛОМ «ФАСАД / ТЕНЬ» -->
-    <section class="hero" id="hero" aria-label="Первый экран">
-      <div class="hero__stage" id="heroStage">
+    <!-- 1. HERO: ЖИВАЯ 3D-СКУЛЬПТУРА THREE.JS (60FPS, НОЛЬ ЛАГОВ) -->
+    <section class="hero3d" data-header="dark" id="hero">
+      <div class="wrap hero3d__grid">
+        <div>
+          <div class="kicker kicker--jade">Группа в Telegram · 4 недели · 8–25 участниц</div>
+          <h1 class="hero3d__title" id="heroTitle">Не только<br>хорошая</h1>
+          <p class="hero3d__lead" id="heroLead">
+            Месячное сопровождение с клиническим психологом и судебным экспертом Валерией Валь.
+            Для женщин 30+ с работой и доходом, которым стало тесно в роли удобной и правильной.
+          </p>
 
-        <div class="hero__layer hero__layer--facade">
-          <img class="hero__img" src="img/hero-facade.jpg" alt="Светлая сторона фасада: сдержанная поза в светлом пиджаке" width="1344" height="756">
-        </div>
+          <div class="hero3d__cta">
+            <a href="#test" class="btn btn--jade">Пройти мини-тест за 2 минуты</a>
+            <a href="#apply" class="btn btn--ghost-dark">Предварительная запись</a>
+          </div>
 
-        <div class="hero__layer hero__layer--shadow">
-          <img class="hero__img" src="img/hero-shadow.jpg" alt="Теневая сторона: уверенная поза в тёмном пиджаке" width="1344" height="756">
-        </div>
-
-        <div class="hero__blade" id="heroBlade" aria-hidden="false">
-          <button class="hero__handle" id="heroHandle" type="button" aria-label="Подвинуть границу между фасадом и тенью">
-            ⇄
-            <span class="hero__handle-hint">Потяни границу ⇄</span>
-          </button>
-        </div>
-
-        <div class="hero__content">
-          <div class="wrap">
-            <div class="hero__box">
-              <div class="kicker" id="heroKicker">Группа в Telegram · 4 недели · 8–25 участниц</div>
-              <h1 class="hero__title" id="heroTitle">Не только<br>хорошая</h1>
-              <p class="hero__lead" id="heroLead">
-                Месячное сопровождение с клиническим психологом и судебным экспертом Валерией Валь.
-                Для женщин 30+ с работой и доходом, которым стало тесно в роли удобной и правильной.
-              </p>
-              <div class="hero__cta">
-                <a href="#test" class="btn btn--primary">Пройти мини-тест за 2 минуты</a>
-                <a href="#apply" class="btn btn--ghost-light">Предварительная запись</a>
+          <!-- Плавный GPU-ползунок, раскрывающий 3D-сферу в реальном времени -->
+          <div class="morph-panel">
+            <div class="morph-panel__top">
+              <span class="morph-panel__label">Раскрой 3D-сферу · <span id="morphPct">62%</span></span>
+              <div class="morph-presets">
+                <button class="morph-preset" type="button" data-open="0">Фасад</button>
+                <button class="morph-preset is-active" type="button" data-open="0.62">Раскол</button>
+                <button class="morph-preset" type="button" data-open="1">Целостность</button>
               </div>
             </div>
+            <div class="morph-range-wrap">
+              <input class="morph-range" id="morphRange" type="range" min="0" max="100" value="62" aria-label="Степень раскрытия теневой стороны">
+            </div>
+            <p class="morph-panel__state" id="morphState">
+              Снаружи ровный фарфор «у меня всё хорошо», а внутри уже пробивается живая сила, злость и право на свою жизнь.
+            </p>
           </div>
         </div>
 
-        <div class="hero__captions">
-          <div class="hero__cap hero__cap--left">
-            <span class="hero__cap-tag">Фасад</span>
-            <span>Карьера, вежливая улыбка, «у меня всё хорошо, я сама справлюсь».</span>
-          </div>
-          <div class="hero__cap hero__cap--right">
-            <span>Право на здоровую злость, свои деньги, границы и жизнь без чужих «нельзя».</span>
-            <span class="hero__cap-tag">Тень</span>
-          </div>
+        <div class="hero3d__visual">
+          <canvas class="hero3d__canvas" id="heroCanvas" aria-label="Интерактивная 3D-скульптура: фарфоровая оболочка раскрывается, открывая нефритовый кристалл"></canvas>
+          <span class="hero3d__orbit-hint">Покрути сферу пальцем или мышью ↻</span>
         </div>
-
       </div>
     </section>
 
-    <!-- 2. КИНЕТИЧЕСКИЙ ВОПРОС ВАЛЕРИИ + 3 ТИПА -->
+    <!-- 2. КИНЕТИЧЕСКИЙ ВОПРОС ВАЛЕРИИ + 3 СКУЛЬПТУРНЫЕ КАРТОЧКИ NANO BANANA 3 -->
     <section class="s-dark sec" data-header="dark" id="who">
       <div class="wrap">
         <div class="kinetic-quote" id="kineticQuote">
@@ -113,7 +104,7 @@
           </p>
         </div>
 
-        <div class="types-head reveal">
+        <div class="types-head">
           <div>
             <div class="kicker kicker--jade">Кому эта группа</div>
             <h2 class="h2">Снаружи всё отлично.<br>Внутри тесно.</h2>
@@ -125,42 +116,57 @@
         </div>
 
         <div class="types-grid">
-          <article class="type-card reveal">
-            <div class="type-card__num">01 / АВТОПИЛОТ</div>
-            <h3 class="type-card__title">Терпит и молчит</h3>
-            <p class="type-card__desc">
-              С детства учили быть мудрой, не злиться, не спорить и сглаживать углы.
-              Всё людям, себе по остаточному принципу. Внутри копится тихая злость, которую стыдно показать.
-            </p>
-            <div class="type-card__cost">
-              <span>Чем платит</span>
-              Своими силами, телом и ощущением, что живёт для всех, кроме себя.
+          <article class="type-card" data-tilt>
+            <div class="type-card__art">
+              <img src="img/3d-auto.jpg" alt="3D-скульптура: фарфоровая сфера, стянутая изумрудной лентой" width="1024" height="1024" loading="lazy">
+            </div>
+            <div class="type-card__body">
+              <div class="type-card__num">01 / АВТОПИЛОТ</div>
+              <h3 class="type-card__title">Терпит и молчит</h3>
+              <p class="type-card__desc">
+                С детства учили быть мудрой, не злиться, не спорить и сглаживать углы.
+                Всё людям, себе по остаточному принципу. Внутри копится тихая злость, которую стыдно показать.
+              </p>
+              <div class="type-card__cost">
+                <span>Чем платит</span>
+                Своими силами, телом и ощущением, что живёт для всех, кроме себя.
+              </div>
             </div>
           </article>
 
-          <article class="type-card reveal">
-            <div class="type-card__num">02 / ПОТОЛОК</div>
-            <h3 class="type-card__title">Успешная без права на злость</h3>
-            <p class="type-card__desc">
-              Есть работа, мозги и доход, но здоровая агрессия под запретом.
-              Тяжело назвать высокую цену, жёстко очертить условия, вызвать домработницу и сказать: «мне так удобно».
-            </p>
-            <div class="type-card__cost">
-              <span>Чем платит</span>
-              Деньгами, которые забирают более наглые, и стеклянным потолком в карьере.
+          <article class="type-card" data-tilt>
+            <div class="type-card__art">
+              <img src="img/3d-ceiling.jpg" alt="3D-скульптура: нефритовый кристалл упирается в стеклянный потолок" width="1024" height="1024" loading="lazy">
+            </div>
+            <div class="type-card__body">
+              <div class="type-card__num">02 / ПОТОЛОК</div>
+              <h3 class="type-card__title">Успешная без права на злость</h3>
+              <p class="type-card__desc">
+                Есть работа, мозги и доход, но здоровая агрессия под запретом.
+                Тяжело назвать высокую цену, жёстко очертить условия, вызвать домработницу и сказать: «мне так удобно».
+              </p>
+              <div class="type-card__cost">
+                <span>Чем платит</span>
+                Деньгами, которые забирают более наглые, и стеклянным потолком в карьере.
+              </div>
             </div>
           </article>
 
-          <article class="type-card reveal">
-            <div class="type-card__num">03 / БРОНЯ</div>
-            <h3 class="type-card__title">Жёсткая в мире, удобная дома</h3>
-            <p class="type-card__desc">
-              На работе и с мужчинами может включить защиту и ударить первой, чтобы не подпускать близко.
-              А в семье с мамой или близкими за секунду снова сжимается в хорошую девочку.
-            </p>
-            <div class="type-card__cost">
-              <span>Чем платит</span>
-              Постоянным напряжением и отношениями, в которых невозможно выдохнуть.
+          <article class="type-card" data-tilt>
+            <div class="type-card__art">
+              <img src="img/3d-armor.jpg" alt="3D-скульптура: обсидиановая броня вокруг светлой жемчужины" width="1024" height="1024" loading="lazy">
+            </div>
+            <div class="type-card__body">
+              <div class="type-card__num">03 / БРОНЯ</div>
+              <h3 class="type-card__title">Жёсткая в мире, удобная дома</h3>
+              <p class="type-card__desc">
+                На работе и с мужчинами может включить защиту и ударить первой, чтобы не подпускать близко.
+                А в семье с мамой или близкими за секунду снова сжимается в хорошую девочку.
+              </p>
+              <div class="type-card__cost">
+                <span>Чем платит</span>
+                Постоянным напряжением и отношениями, в которых невозможно выдохнуть.
+              </div>
             </div>
           </article>
         </div>
@@ -170,7 +176,7 @@
     <!-- 3. ИНТЕРАКТИВНЫЙ УЗЕЛ №1: ЖИВОЙ МИНИ-ТЕСТ -->
     <section class="s-light sec" data-header="light" id="test">
       <div class="wrap test-shell">
-        <div class="test-intro reveal">
+        <div class="test-intro">
           <div class="kicker">Быстрая диагностика · 5 сцен</div>
           <h2 class="h2">Где хорошесть<br>уже стоит тебе<br>жизни и денег</h2>
           <p class="sub-lead" style="margin-top:16px">
@@ -182,7 +188,7 @@
           </blockquote>
         </div>
 
-        <div class="test-card reveal" id="testCard">
+        <div class="test-card" id="testCard">
           <div id="testQuiz">
             <div class="test-progress">
               <span class="test-progress__step" id="testStepLabel">01 / 05</span>
@@ -219,7 +225,7 @@
     <!-- 4. ИНТЕРАКТИВНЫЙ УЗЕЛ №2: ЧУЖОЕ ПРАВИЛО -> СВОЯ ЦЕННОСТЬ -->
     <section class="rules-sec" data-header="light" id="rules">
       <div class="wrap">
-        <div class="rules-head reveal">
+        <div class="rules-head">
           <div>
             <div class="kicker">Привычка = опасность</div>
             <h2 class="h2">Чужие правила<br>вместо своих ценностей</h2>
@@ -231,7 +237,7 @@
         </div>
 
         <div class="rules-grid">
-          <button class="rule-card reveal" type="button" data-rule="«Хорошая женщина всё успевает сама: работа, дом, семья, без жалоб»" data-rnote="Чужое правило. Держится на чувстве вины и страхе прослыть ленивой." data-val="«Раз в неделю к нам приходит помощница по дому. Мои силы стоят дороже идеального пола»" data-vnote="Своя ценность. Не нужно объяснять, почему тебе так удобно.">
+          <button class="rule-card" type="button" data-rule="«Хорошая женщина всё успевает сама: работа, дом, семья, без жалоб»" data-rnote="Чужое правило. Держится на чувстве вины и страхе прослыть ленивой." data-val="«Раз в неделю к нам приходит помощница по дому. Мои силы стоят дороже идеального пола»" data-vnote="Своя ценность. Не нужно объяснять, почему тебе так удобно.">
             <div class="rule-card__top">
               <span class="rule-card__tag">Чужое правило</span>
               <span class="rule-card__action">Нажми, чтобы сменить ↻</span>
@@ -240,7 +246,7 @@
             <p class="rule-card__note">Чужое правило. Держится на чувстве вины и страхе прослыть ленивой.</p>
           </button>
 
-          <button class="rule-card reveal" type="button" data-rule="«Мудрая промолчит, поймёт и не станет устраивать сцену»" data-rnote="Чужое правило. Снаружи тишина, внутри раздражение, которое разъедает отношения." data-val="«Мне это не подходит. Говорю спокойно и сразу, пока не накопилось»" data-vnote="Своя ценность. Честность сохраняет уважение лучше любой вежливости.">
+          <button class="rule-card" type="button" data-rule="«Мудрая промолчит, поймёт и не станет устраивать сцену»" data-rnote="Чужое правило. Снаружи тишина, внутри раздражение, которое разъедает отношения." data-val="«Мне это не подходит. Говорю спокойно и сразу, пока не накопилось»" data-vnote="Своя ценность. Честность сохраняет уважение лучше любой вежливости.">
             <div class="rule-card__top">
               <span class="rule-card__tag">Чужое правило</span>
               <span class="rule-card__action">Нажми, чтобы сменить ↻</span>
@@ -249,7 +255,7 @@
             <p class="rule-card__note">Чужое правило. Снаружи тишина, внутри раздражение, которое разъедает отношения.</p>
           </button>
 
-          <button class="rule-card reveal" type="button" data-rule="«Стыдно просить больше денег и быть заметной, вдруг подумают, что я наглая»" data-rnote="Чужое правило. Обесценивает твой опыт ещё до того, как клиент открыл рот." data-val="«Здоровая агрессия нужна, чтобы зарабатывать и занимать своё место под солнцем»" data-vnote="Своя ценность. Право хотеть больше и называть свою цену без извинений.">
+          <button class="rule-card" type="button" data-rule="«Стыдно просить больше денег и быть заметной, вдруг подумают, что я наглая»" data-rnote="Чужое правило. Обесценивает твой опыт ещё до того, как клиент открыл рот." data-val="«Здоровая агрессия нужна, чтобы зарабатывать и занимать своё место под солнцем»" data-vnote="Своя ценность. Право хотеть больше и называть свою цену без извинений.">
             <div class="rule-card__top">
               <span class="rule-card__tag">Чужое правило</span>
               <span class="rule-card__action">Нажми, чтобы сменить ↻</span>
@@ -258,7 +264,7 @@
             <p class="rule-card__note">Чужое правило. Обесценивает твой опыт ещё до того, как клиент открыл рот.</p>
           </button>
 
-          <button class="rule-card reveal" type="button" data-rule="«Ну а у кого лучше? Деньги приносит, не бьёт и ладно, грех жаловаться»" data-rnote="Ловушка привычки. Даже тесная жизнь со временем начинает казаться нормой." data-val="«Мне важно, как я живу каждый день. Я имею право выбирать условия своей жизни»" data-vnote="Своя ценность. Когда она озвучена вслух, чужое уже не прилипает.">
+          <button class="rule-card" type="button" data-rule="«Ну а у кого лучше? Деньги приносит, не бьёт и ладно, грех жаловаться»" data-rnote="Ловушка привычки. Даже тесная жизнь со временем начинает казаться нормой." data-val="«Мне важно, как я живу каждый день. Я имею право выбирать условия своей жизни»" data-vnote="Своя ценность. Когда она озвучена вслух, чужое уже не прилипает.">
             <div class="rule-card__top">
               <span class="rule-card__tag">Чужое правило</span>
               <span class="rule-card__action">Нажми, чтобы сменить ↻</span>
@@ -270,17 +276,21 @@
       </div>
     </section>
 
-    <!-- 5. ИНТЕРАКТИВНЫЙ УЗЕЛ №3: СИМУЛЯТОР «ДЕВОЧКА НА ПОРОГЕ» -->
+    <!-- 5. СИМУЛЯТОР «ДЕВОЧКА НА ПОРОГЕ» + 3D-ДВЕРЬ NANO BANANA 3 -->
     <section class="s-dark sec" data-header="dark" id="door">
-      <div class="wrap sim-wrap">
-        <div class="reveal">
-          <div class="kicker kicker--jade">Авторская практика · 3 шага</div>
-          <h2 class="h2">Девочка<br>на пороге</h2>
-          <p class="sub-lead" style="margin-top:16px">
-            Простое упражнение Валерии, на котором сыпется большинство взрослых женщин.
-            Пройди три сцены прямо здесь и посмотри, как ты на самом деле обращаешься с собой.
-          </p>
+      <div class="wrap">
+        <div class="door-banner" id="doorBanner" data-step="0">
+          <img src="img/3d-door.jpg" alt="3D-сцена: приоткрытая фарфоровая дверь в обсидиановой раме и парящий серебряный ключ" width="1344" height="756" loading="lazy">
+          <div class="door-banner__overlay">
+            <div class="kicker kicker--jade" style="margin-bottom:10px">Авторская практика Валерии · 3 шага</div>
+            <h2 class="h2">Девочка на пороге</h2>
+            <p class="sub-lead" style="margin-top:12px">
+              Простое упражнение, на котором сыпется 9 из 10 взрослых женщин. Пройди три сцены прямо сейчас и посмотри, как ты на самом деле обращаешься с собой.
+            </p>
+          </div>
+        </div>
 
+        <div class="sim-wrap">
           <div class="sim-steps-rail" id="simRail">
             <div class="sim-rail-item is-active" data-sim-rail="0">
               <span class="sim-rail-num">01</span>
@@ -295,18 +305,18 @@
               <span>Звонок из садика: твои границы</span>
             </div>
           </div>
-        </div>
 
-        <div class="sim-stage reveal" id="simStage">
-          <div class="sim-stage__kicker" id="simKicker">Шаг 1 из 3 · Порог</div>
-          <h3 class="sim-stage__scene" id="simScene"></h3>
-          <p class="sim-stage__context" id="simContext"></p>
-          <div class="sim-choices" id="simChoices"></div>
+          <div class="sim-stage" id="simStage">
+            <div class="sim-stage__kicker" id="simKicker">Шаг 1 из 3 · Порог</div>
+            <h3 class="sim-stage__scene" id="simScene"></h3>
+            <p class="sim-stage__context" id="simContext"></p>
+            <div class="sim-choices" id="simChoices"></div>
 
-          <div class="sim-feedback" id="simFeedback">
-            <div class="sim-feedback__who">Разбор Валерии</div>
-            <p class="sim-feedback__text" id="simFeedbackText"></p>
-            <button class="btn btn--jade btn--sm" type="button" id="simNext">Следующий шаг →</button>
+            <div class="sim-feedback" id="simFeedback">
+              <div class="sim-feedback__who">Разбор Валерии</div>
+              <p class="sim-feedback__text" id="simFeedbackText"></p>
+              <button class="btn btn--jade btn--sm" type="button" id="simNext">Следующий шаг →</button>
+            </div>
           </div>
         </div>
       </div>
@@ -315,7 +325,7 @@
     <!-- 6. ПРОГРАММА НА 4 НЕДЕЛИ: 5 ЭТАПОВ -->
     <section class="s-light sec" data-header="light" id="program">
       <div class="wrap prog-layout">
-        <div class="prog-sticky reveal">
+        <div class="prog-sticky">
           <div class="kicker">Маршрут группы · 1 месяц</div>
           <h2 class="h2">Пять этапов<br>от раскола<br>к целостности</h2>
           <p class="sub-lead" style="margin-top:16px">
@@ -344,7 +354,7 @@
         </div>
 
         <div class="stages-list">
-          <article class="stage-item reveal">
+          <article class="stage-item">
             <div class="stage-item__num">01</div>
             <div>
               <h3 class="stage-item__title">Признание</h3>
@@ -356,7 +366,7 @@
             </div>
           </article>
 
-          <article class="stage-item reveal">
+          <article class="stage-item">
             <div class="stage-item__num">02</div>
             <div>
               <h3 class="stage-item__title">Ловушка привычки</h3>
@@ -368,7 +378,7 @@
             </div>
           </article>
 
-          <article class="stage-item reveal">
+          <article class="stage-item">
             <div class="stage-item__num">03</div>
             <div>
               <h3 class="stage-item__title">Знакомство с собой</h3>
@@ -380,7 +390,7 @@
             </div>
           </article>
 
-          <article class="stage-item reveal">
+          <article class="stage-item">
             <div class="stage-item__num">04</div>
             <div>
               <h3 class="stage-item__title">Теневая сторона и границы</h3>
@@ -392,7 +402,7 @@
             </div>
           </article>
 
-          <article class="stage-item reveal">
+          <article class="stage-item">
             <div class="stage-item__num">05</div>
             <div>
               <h3 class="stage-item__title">Объединение</h3>
@@ -410,9 +420,9 @@
     <!-- 7. О ВАЛЕРИИ ВАЛЬ -->
     <section class="s-dark sec" data-header="dark" id="about">
       <div class="wrap about-grid">
-        <div class="about-media reveal">
+        <div class="about-media">
           <div class="about-media__frame">
-            <img src="img/studio-rose.jpg" alt="Кабинет в глубоком петрольном цвете: травертиновый стол, роза с живым ростком в стеклянной вазе, блокнот и чашка кофе" width="864" height="1152">
+            <img src="img/studio-rose.jpg" alt="Кабинет в глубоком петрольном цвете: травертиновый стол, роза с живым ростком в стеклянной вазе, блокнот и чашка кофе" width="864" height="1152" loading="lazy">
           </div>
           <div class="about-media__cap">
             <span>Атмосферный кадр кабинета</span>
@@ -420,7 +430,7 @@
           </div>
         </div>
 
-        <div class="reveal">
+        <div>
           <div class="kicker kicker--jade">Ведущая группы</div>
           <h2 class="h2">Валерия Валь</h2>
           <div class="about-tags">
@@ -452,7 +462,7 @@
       </div>
     </section>
 
-    <!-- 8. ПРЕДВАРИТЕЛЬНАЯ ЗАПИСЬ (БЕЗ НЕУТВЕРЖДЁННЫХ ЦЕН) -->
+    <!-- 8. ПРЕДВАРИТЕЛЬНАЯ ЗАПИСЬ -->
     <section class="final-sec" data-header="dark" id="apply">
       <div class="wrap">
         <div class="final-card">
@@ -500,7 +510,7 @@
 
             <div class="form-done" id="formDone">
               <div class="kicker" style="margin-bottom:8px">Заявка зафиксирована (режим черновика)</div>
-              <p style="margin:0 0 12px;font-weight:700;font-size:17px" id="formDoneTitle">Спасибо! Мы сохранили твой контакт.</p>
+              <p style="margin:0 0 12px;font-weight:800;font-size:17px" id="formDoneTitle">Спасибо! Мы сохранили твой контакт.</p>
               <p style="margin:0;font-size:14px;color:var(--ink-soft)">
                 На боевом сайте здесь сработает переход в Telegram-бот Валерии с персональным разбором твоего результата из мини-теста.
               </p>
@@ -519,6 +529,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
