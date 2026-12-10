@@ -1512,6 +1512,23 @@ html.js [data-reveal].is-visible {
   background: var(--cobalt);
 }
 
+.boundaries-note {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+
+.boundaries-note-body {
+  padding-left: 20px;
+  border-left: 2px solid var(--cobalt);
+  display: grid;
+  gap: 14px;
+  max-width: 78ch;
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--charcoal);
+}
+
 /* ── Block 7: Pre-Registration & Footer ── */
 .exit-section {
   padding-block: clamp(64px, 8vw, 108px);
